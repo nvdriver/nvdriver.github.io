@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -127,7 +127,7 @@
 
             <div class="stage-telemetry-bar">
               <span class="stage-caption-text" id="stage-caption">RTX 5090 (GB202) · nvdriver_wddm.sys 20.0.16.2534 · 3840×2160 render target · 0 TDRs</span>
-              <span class="stage-caption-metric" id="stage-metric">Score 12,692 (PR #166: 12,930)</span>
+              <span class="stage-caption-metric" id="stage-metric">Score 12,692</span>
             </div>
 
             <div class="stage-switcher" role="tablist" aria-label="Featured RTX 5090 captures">
@@ -159,9 +159,9 @@
             <div class="kpi-sub">Opt-in 1107 MHz HBM2 on Linux; 8.33 TB/s aggregate across 8× Tesla V100</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-val">1.02× <span class="unit">/ 86–89%</span></div>
+            <div class="kpi-val">1.03× <span class="unit">/ 86–89%</span></div>
             <div class="kpi-label">RTX 5090 Windows vs. Stock 621.47</div>
-            <div class="kpi-sub">Paired D3D12 &amp; DXR 1.2 suite on build 20.0.16.2534 (same 621.47 UMD)</div>
+            <div class="kpi-sub">Paired D3D12 &amp; DXR 1.2 suite on build 20.0.16.2540: CPU-bound 1.03×, GPU-bound 86–89% of stock (same 621.47 UMD)</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">2,107 <span class="unit">/ 2,107</span></div>
@@ -347,8 +347,7 @@
 
               <div class="legend">
                 <span class="legend-item"><span class="swatch swatch-stock"></span>Stock NVIDIA 32.0.16.2147 (HAGS on)</span>
-                <span class="legend-item"><span class="swatch swatch-nv"></span>nvdriver_wddm.sys 20.0.16.2534 (main)</span>
-                <span class="legend-item"><span class="swatch swatch-pr"></span>PR #166 build 2538 (cold-boot quick run)</span>
+                <span class="legend-item"><span class="swatch swatch-nv"></span>nvdriver_wddm.sys 20.0.16.2540</span>
               </div>
 
               <div class="bar-list">
@@ -359,18 +358,18 @@
                       <span class="bar-title">Cyberpunk 2077 2.51</span>
                       <span class="bar-sub">D3D12 · 1080p High · FSR2 Quality · CPU-bound</span>
                     </div>
-                    <span class="delta-badge win">1.024× (+2.4%)</span>
+                    <span class="delta-badge win">1.033× (+3.3%)</span>
                   </div>
                   <div class="bar-rows">
                     <div class="bar-row">
                       <span class="bar-row-label">Stock 621.47</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 97.6%"></div></div>
+                      <div class="bar-track"><div class="bar-fill stock" style="width: 96.8%"></div></div>
                       <span class="bar-val">68.68 FPS <span style="color:var(--text-3)">(56.2)</span></span>
                     </div>
                     <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2534</span>
+                      <span class="bar-row-label">nvdriver 2540</span>
                       <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>70.33 FPS</strong> <span style="color:var(--green-bright)">(57.7)</span></span>
+                      <span class="bar-val"><strong>70.98 FPS</strong> <span style="color:var(--green-bright)">(58.1)</span></span>
                     </div>
                   </div>
                 </div>
@@ -391,7 +390,7 @@
                       <span class="bar-val">122 FPS <span style="color:var(--text-3)">(109)</span></span>
                     </div>
                     <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2534</span>
+                      <span class="bar-row-label">nvdriver 2540</span>
                       <div class="bar-track"><div class="bar-fill nv" style="width: 89.3%"></div></div>
                       <span class="bar-val"><strong>109 FPS</strong> <span style="color:var(--text-2)">(97)</span></span>
                     </div>
@@ -405,7 +404,7 @@
                       <span class="bar-title">3DMark Steel Nomad</span>
                       <span class="bar-sub">D3D12 · 4K render target · GPU-bound</span>
                     </div>
-                    <span class="delta-badge near">0.892× → 0.908×*</span>
+                    <span class="delta-badge near">0.891× (89.1%)</span>
                   </div>
                   <div class="bar-rows">
                     <div class="bar-row">
@@ -414,14 +413,9 @@
                       <span class="bar-val">142.35 FPS · 14,235</span>
                     </div>
                     <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2534</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 89.2%"></div></div>
-                      <span class="bar-val"><strong>126.92 FPS</strong> · 12,692</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">PR #166 2538*</span>
-                      <div class="bar-track"><div class="bar-fill pr" style="width: 90.8%"></div></div>
-                      <span class="bar-val" style="color:var(--cyan)">12,888–12,930</span>
+                      <span class="bar-row-label">nvdriver 2540</span>
+                      <div class="bar-track"><div class="bar-fill nv" style="width: 89.1%"></div></div>
+                      <span class="bar-val"><strong>126.83 FPS</strong> · 12,683</span>
                     </div>
                   </div>
                 </div>
@@ -433,7 +427,7 @@
                       <span class="bar-title">3DMark Solar Bay Extreme</span>
                       <span class="bar-sub">D3D12 + DXR 1.2 · 1440p Ray Tracing</span>
                     </div>
-                    <span class="delta-badge near">0.862× (1% low +5.9%)</span>
+                    <span class="delta-badge near">0.856× (1% low +5.2%)</span>
                   </div>
                   <div class="bar-rows">
                     <div class="bar-row">
@@ -442,9 +436,9 @@
                       <span class="bar-val">360.97 FPS · 51,619</span>
                     </div>
                     <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2534</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 86.2%"></div></div>
-                      <span class="bar-val"><strong>311.33 FPS</strong> · 44,520</span>
+                      <span class="bar-row-label">nvdriver 2540</span>
+                      <div class="bar-track"><div class="bar-fill nv" style="width: 85.6%"></div></div>
+                      <span class="bar-val"><strong>309.05 FPS</strong> · 44,193</span>
                     </div>
                   </div>
                 </div>
@@ -461,19 +455,20 @@
               <div class="panel">
                 <div class="panel-head">
                   <h3>Engineering Velocity (% of Stock 621.47)</h3>
-                  <span class="panel-meta">Dec 22–23, 2026</span>
+                  <span class="panel-meta">Dec 22–24, 2026</span>
                 </div>
                 <div class="progress-chart-wrap" id="win-progress-chart"></div>
                 <div class="chart-note">
-                  <strong>Major wins landed in 48 hours:</strong> Cyberpunk jumped <strong>3.44×</strong> from build <code>2471</code> (20.45 FPS) to <code>2534</code> (70.33 FPS). Moving GR main image to VRAM (<code>2519</code>), compressible page kinds (<code>2520</code>), and BAR1 host-aperture upload heaps (<code>2534</code>) pushed Steel Nomad from 11,397 → 12,692 and Solar Bay Extreme DXR from 36,585 → 44,520 (+21.7%). Remaining gap (interrupt completion &amp; mode-0 hardware scheduling) is tracked in <a href="https://github.com/nvdriver/nvdriver-windows/issues/131" target="_blank" rel="noopener">#131</a> / <a href="https://github.com/nvdriver/nvdriver-windows/issues/153" target="_blank" rel="noopener">#153</a>.
+                  <strong>What moved the numbers:</strong> Cyberpunk went from 20.45 FPS on build <code>2471</code> to 70.98 FPS on <code>2540</code> (3.47×). Moving the GR main image to VRAM (<code>2519</code>), compressible page kinds (<code>2520</code>) and BAR1 host-aperture upload heaps (<code>2534</code>) took Steel Nomad from 11,397 to 12,683 and Solar Bay Extreme from 36,585 to 44,193 (+20.8%). <strong>The cause of the remaining GPU-bound gap is not named yet.</strong> Ruled out by same-boot A/B runs on builds <code>2543</code>–<code>2551</code>: translation-cache invalidates, page cache attributes, completion by interrupt instead of polling, the graphics clock and timeslices. Single-function GPU probes are at 0.98–1.06 of stock; the one measured deficit is compute running beside graphics. Hardware queues and one channel group per context are in progress (<a href="https://github.com/nvdriver/nvdriver-windows/issues/131" target="_blank" rel="noopener">#131</a> / <a href="https://github.com/nvdriver/nvdriver-windows/issues/153" target="_blank" rel="noopener">#153</a>).
                 </div>
               </div>
 
               <div class="honesty-box">
-                <strong>Honest Alpha Status (2026-12-23 Capability Sweep):</strong>
-                Build <code>20.0.16.2534</code> on <code>main</code> passes <strong>85/135</strong> checks vs. stock (16/16 D3D12 FL 12_2 / SM 6.8 / DXR 1.2, 3/3 D3D11, 3/3 DirectML).
-                On <code>main</code>, CUDA/NVENC/OpenCL trigger a hang; <strong>active PR #166 (build 2538)</strong> already restores CUDA <code>6/6</code>, OpenCL <code>4/4</code>, and non-bugchecking timeout recovery (pending merge after channel-slot cap <a href="https://github.com/nvdriver/nvdriver-windows/issues/170" target="_blank" rel="noopener">#170</a>).
-                Still open: Vulkan <code>vkCreateDevice</code> (<a href="https://github.com/nvdriver/nvdriver-windows/issues/130" target="_blank" rel="noopener">#130</a>), DLSS (<a href="https://github.com/nvdriver/nvdriver-windows/issues/129" target="_blank" rel="noopener">#129</a>), NVAPI (<a href="https://github.com/nvdriver/nvdriver-windows/issues/158" target="_blank" rel="noopener">#158</a>), D3D video decode, idle power (~12 W vs. 3.7 W), and bare-metal HDMI/DP verification.
+                <strong>Honest Alpha Status (2026-12-24):</strong>
+                <code>main</code> is at build <code>20.0.16.2552</code>. Not at parity: the 2026-12-23 capability sweep passes <strong>92/135</strong> checks vs. stock's 135 (16/16 D3D12 FL 12_2 / SM 6.8 / DXR 1.2, 3/3 D3D11, 3/3 DirectML, CUDA <code>6/6</code>, OpenCL <code>4/4</code>).
+                A GPU hang now ends in a driver reset instead of a bugcheck, but no soak test or fault-injection run has been done, so long sessions are not proven.
+                Not working: NVENC and NVDEC sessions (<a href="https://github.com/nvdriver/nvdriver-windows/issues/164" target="_blank" rel="noopener">#164</a>), Vulkan <code>vkCreateDevice</code> (<a href="https://github.com/nvdriver/nvdriver-windows/issues/130" target="_blank" rel="noopener">#130</a>), OpenGL framebuffer objects (<a href="https://github.com/nvdriver/nvdriver-windows/issues/159" target="_blank" rel="noopener">#159</a>), DLSS (<a href="https://github.com/nvdriver/nvdriver-windows/issues/129" target="_blank" rel="noopener">#129</a>), NVAPI (<a href="https://github.com/nvdriver/nvdriver-windows/issues/158" target="_blank" rel="noopener">#158</a>), D3D video decode (<a href="https://github.com/nvdriver/nvdriver-windows/issues/160" target="_blank" rel="noopener">#160</a>, <a href="https://github.com/nvdriver/nvdriver-windows/issues/161" target="_blank" rel="noopener">#161</a>), hardware-accelerated GPU scheduling (<a href="https://github.com/nvdriver/nvdriver-windows/issues/153" target="_blank" rel="noopener">#153</a>), idle power management (~12 W vs. 3.7 W, <a href="https://github.com/nvdriver/nvdriver-windows/issues/154" target="_blank" rel="noopener">#154</a>), and bare-metal HDMI/DP verification.
+                Overclocking control (power, clocks, voltage, with a kernel watchdog) has an approved design and is not implemented.
               </div>
             </div>
           </div>
@@ -1041,7 +1036,7 @@ sh tools/validate_all.sh --offline
                 <td><span class="path-badge">GSP-RM</span></td>
                 <td><span class="status-pill partial">Silicon Partial</span></td>
                 <td><span class="status-pill partial">RTX 5090 Live</span></td>
-                <td><strong>Win RTX 5090:</strong> 1.02× CP2077, 86–89% D3D12/DXR · <strong>Linux:</strong> ~830 TF FP8 + 43.6 GB/s P2P (PRO 6000); +12.2% prefill (5060 Ti).</td>
+                <td><strong>Win RTX 5090:</strong> 1.03× CP2077, 86–89% D3D12/DXR · <strong>Linux:</strong> ~830 TF FP8 + 43.6 GB/s P2P (PRO 6000); +12.2% prefill (5060 Ti).</td>
               </tr>
               <tr data-tags="gsprm">
                 <td><strong>Blackwell 1 &amp; Hopper</strong> <span class="mono" style="color:var(--text-2)">GB100 / GH100</span></td>
@@ -1340,6 +1335,6 @@ sh tools/validate_all.sh --offline
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

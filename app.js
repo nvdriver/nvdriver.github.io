@@ -12,7 +12,7 @@
       badge: '126.92 FPS median (0.89× stock)',
       img: 'assets/img/bench-steel-nomad-2534.jpg',
       caption: 'RTX 5090 (GB202) · nvdriver_wddm.sys 20.0.16.2534 · 3840×2160 render target · 0 TDRs',
-      metric: 'Score 12,692 (PR #166: 12,930)'
+      metric: 'Score 12,692'
     },
     {
       title: 'Cyberpunk 2077 2.51 · D3D12 High',
@@ -149,14 +149,14 @@
     }
   ];
 
-  /* ---------- Build Progression Chart (Windows RTX 5090, Dec 22-23) ---------- */
+  /* ---------- Build Progression Chart (Windows RTX 5090, Dec 22-24) ---------- */
   const WIN_PROGRESSION = [
     { label: '2516', note: 'Baseline', sn: 11397, sbe: 36585, wk: 97, cp: 68.49 },
     { label: '2518', note: 'ZCull', sn: 11458, sbe: 36485, wk: 97, cp: 69.46 },
     { label: '2519', note: 'GR VRAM', sn: 11914, sbe: 39408, wk: 100, cp: 70.35 },
     { label: '2520', note: 'Comp. PTE', sn: 12585, sbe: 43854, wk: 101, cp: 70.79 },
     { label: '2534', note: 'BAR1 Upload', sn: 12692, sbe: 44520, wk: 109, cp: 70.33 },
-    { label: '2538*', note: 'PR #166', sn: 12930, sbe: null, wk: null, cp: null }
+    { label: '2540', note: 'Hang reset', sn: 12683, sbe: 44193, wk: 109, cp: 70.98 }
   ];
 
   const STOCK_REF = { sn: 14235, sbe: 51619, wk: 122, cp: 68.68 };
@@ -220,7 +220,7 @@
         }
       });
 
-      // Solid segments up to main (non-PR), dashed segment into PR #166
+      // Solid segments between measured builds (a label ending in * would be drawn dashed)
       for (let j = 0; j < pts.length - 1; j++) {
         const a = pts[j], b = pts[j + 1];
         paths += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
@@ -241,16 +241,16 @@
 
     container.innerHTML = `
       <svg class="progress-svg" viewBox="0 0 ${W} ${H}" role="img"
-           aria-label="Windows RTX 5090 performance progression across builds 2516 to 2538 as percentage of stock NVIDIA 621.47">
+           aria-label="Windows RTX 5090 performance progression across builds 2516 to 2540 as percentage of stock NVIDIA 621.47">
         ${gridLines}
         ${paths}
         ${xLabels}
       </svg>
       <div class="legend" style="margin: 10px 0 0; gap: 12px;">
-        <span class="legend-item"><span class="swatch" style="background:#a3e635"></span>Cyberpunk (102.4%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#a3e635"></span>Cyberpunk (103.3%)</span>
         <span class="legend-item"><span class="swatch" style="background:#76b900"></span>Wukong (89.3%)</span>
-        <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Steel Nomad (89.2% → 90.8%*)</span>
-        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Solar Bay DXR (86.2%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Steel Nomad (89.1%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Solar Bay DXR (85.6%)</span>
       </div>
     `;
   }
