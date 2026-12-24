@@ -123,19 +123,21 @@ code, pre, .mono {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
   height: 64px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.03em;
   color: var(--text-0);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand:hover {
@@ -159,12 +161,13 @@ code, pre, .mono {
   padding: 2px 7px;
   border-radius: 4px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -172,10 +175,11 @@ code, pre, .mono {
 
 .nav-links a {
   color: var(--text-2);
-  font-size: 0.875rem;
+  font-size: 0.855rem;
   font-weight: 500;
-  padding: 7px 12px;
+  padding: 7px 9px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .nav-links a:hover,
@@ -187,20 +191,22 @@ code, pre, .mono {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .nav-github {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.84rem;
+  gap: 7px;
+  font-size: 0.81rem;
   font-weight: 600;
   color: var(--text-0);
   background: var(--bg-2);
   border: 1px solid var(--border-strong);
-  padding: 7px 13px;
+  padding: 6px 11px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .nav-github:hover {
@@ -211,9 +217,9 @@ code, pre, .mono {
 
 .nav-github .star-pill {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--green-bright);
-  padding-left: 8px;
+  padding-left: 7px;
   border-left: 1px solid var(--border-strong);
 }
 
@@ -391,10 +397,21 @@ code, pre, .mono {
   color: var(--text-2);
 }
 
-.hero-meta span {
+.hero-meta span,
+.hero-meta-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.hero-meta-link {
+  color: var(--text-1);
+  border-bottom: 1px dotted rgba(203, 213, 225, 0.3);
+}
+
+.hero-meta-link:hover {
+  color: var(--green-bright);
+  border-bottom-color: var(--green-bright);
 }
 
 .hero-meta .sep {
@@ -1790,6 +1807,18 @@ code, pre, .mono {
 
 /* ---------- Responsive ---------- */
 
+@media (max-width: 1240px) {
+  .brand-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .nav-github .star-pill {
+    display: none;
+  }
+}
+
 @media (max-width: 1040px) {
   .hero-grid,
   .bench-layout,
@@ -1891,6 +1920,12 @@ code, pre, .mono {
 
   .mobile-menu-btn {
     display: inline-flex;
+  }
+
+  .nav-github {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    gap: 5px;
   }
 
   .nav-github .star-pill {
