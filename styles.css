@@ -828,6 +828,33 @@ code, pre, .mono {
   color: var(--text-0);
 }
 
+.thanks-callout {
+  margin-top: 20px;
+  gap: 18px;
+}
+
+.thanks-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green-bright);
+  margin-bottom: 5px;
+}
+
+.thanks-callout p {
+  max-width: 72ch;
+  line-height: 1.58;
+}
+
+.thanks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 /* ---------- Tabs ---------- */
 
 .tab-bar {
@@ -1671,7 +1698,7 @@ code, pre, .mono {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
   gap: 32px;
   align-items: start;
 }
@@ -1693,7 +1720,7 @@ code, pre, .mono {
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
   justify-content: flex-end;
 }
 

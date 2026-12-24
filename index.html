@@ -1190,7 +1190,7 @@ sh tools/validate_all.sh --offline
           <div class="method-step">
             <div class="method-step-num">STEP 01 · STATIC REA</div>
             <h4>Reverse-engineer first</h4>
-            <p>Inspect stock binaries for exact struct offsets, bitmasks, BAR0 register orders, and error paths before writing a single line of Rust.</p>
+            <p>Inspect stock binaries with <a href="https://rea.tools/" target="_blank" rel="noopener">REA</a> for exact struct offsets, bitmasks, BAR0 register orders, and error paths before writing a single line of Rust.</p>
           </div>
           <div class="method-step">
             <div class="method-step-num">STEP 02 · UNICORN ORACLES</div>
@@ -1206,6 +1206,19 @@ sh tools/validate_all.sh --offline
             <div class="method-step-num">STEP 04 · HYGIENE GATE</div>
             <h4>Kernel ABI enforcement</h4>
             <p>Every build passes automated binary audits: zero SIMD/x87, zero GOT/unwind leaks, bounded stack frames (&le;1,024 B), clean module unload.</p>
+          </div>
+        </div>
+
+        <div class="rea-callout thanks-callout">
+          <div>
+            <div class="thanks-kicker">Special Thanks · Powered by REA</div>
+            <p>
+              <strong>Special thanks to the REA team (<a href="https://github.com/morluto/rea" target="_blank" rel="noopener">morluto</a>)</strong> for building <strong>Reverse Engineer Anything (REA)</strong> — the reverse-engineering tooling behind nvdriver's clean-room, evidence-first workflow on both Linux and Windows.
+            </p>
+          </div>
+          <div class="thanks-actions">
+            <a class="btn btn-secondary btn-sm" href="https://rea.tools/" target="_blank" rel="noopener">rea.tools →</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/morluto/rea" target="_blank" rel="noopener">github.com/morluto/rea →</a>
           </div>
         </div>
       </div>
@@ -1296,10 +1309,12 @@ sh tools/validate_all.sh --offline
           <a href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">Linux Driver</a>
           <a href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener">Windows Driver</a>
           <a href="https://erichartford.com/quixiai-nvdriver" target="_blank" rel="noopener">Blog Exposé</a>
+          <a href="https://rea.tools/" target="_blank" rel="noopener">REA Tools</a>
           <a href="https://github.com/nvdriver/nvdriver/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
           <a href="https://github.com/nvdriver/nvdriver/blob/master/SECURITY.md" target="_blank" rel="noopener">Security</a>
         </div>
         <div>Founded by <strong>Eric Hartford (QuixiAI)</strong> &amp; the nvdriver maintainers and contributors.</div>
+        <div>Special thanks to the <strong>REA team (morluto)</strong> — <a href="https://rea.tools/" target="_blank" rel="noopener">rea.tools</a> · <a href="https://github.com/morluto/rea" target="_blank" rel="noopener">github.com/morluto/rea</a>.</div>
       </div>
     </div>
   </footer>
