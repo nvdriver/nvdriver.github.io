@@ -2,1339 +2,238 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nvdriver — Open-Source Rust Kernel Drivers for NVIDIA GPUs (Linux &amp; Windows)</title>
-  <meta name="description" content="Clean-room #![no_std] Rust kernel drivers for NVIDIA GPUs (Maxwell through Blackwell &amp; Rubin) on Linux and Windows. Stock userspace compatibility, verified benchmarks, zero artificial software locks." />
-  <meta property="og:title" content="nvdriver — Open-Source Rust NVIDIA GPU Drivers" />
-  <meta property="og:description" content="You paid for the silicon. Own what it can do. Clean-room #![no_std] Rust kernel drivers for Linux (nvidia_rs.ko) and Windows (nvdriver_wddm.sys)." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>nvdriver: open-source NVIDIA GPU drivers in Rust, for Linux and Windows</title>
+  <meta name="description" content="An open-source kernel driver for NVIDIA GPUs, written in Rust. It runs NVIDIA's own CUDA, Vulkan and Direct3D libraries unchanged and removes the software locks." />
+  <meta property="og:title" content="nvdriver: open-source NVIDIA GPU drivers in Rust" />
+  <meta property="og:description" content="Your GPU. Your rules. Open-source drivers for NVIDIA GPUs, written in Rust for Linux and Windows." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nvdriver.io/" />
   <meta property="og:image" content="https://nvdriver.io/assets/img/bench-steel-nomad-2534.jpg" />
   <link rel="canonical" href="https://nvdriver.io/" />
-  <meta name="theme-color" content="#06080a" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <meta name="theme-color" content="#090a0b" />
+  <link rel="icon" href="favicon.svg?v=8" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
-
-  <!-- Navigation -->
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="#top" aria-label="nvdriver home">
-        <span class="brand-slashes">//</span>
-        <span>nvdriver</span>
-        <span class="brand-tag">#![no_std] Rust</span>
-      </a>
-
-      <nav aria-label="Primary navigation">
-        <ul class="nav-links" id="nav-links">
-          <li><a href="#purpose">Purpose</a></li>
-          <li><a href="#benchmarks">Benchmarks</a></li>
-          <li><a href="#screenshots">Screenshots</a></li>
-          <li><a href="#install">Installers</a></li>
-          <li><a href="#matrix">GPU Matrix</a></li>
-          <li><a href="#architecture">Architecture</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener" title="nvdriver/nvdriver — Linux Kernel Driver">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-          </svg>
-          <span>Linux</span>
-          <span class="star-pill">★ 10.1k</span>
-        </a>
-        <a class="nav-github" href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener" title="nvdriver/nvdriver-windows — Windows WDDM Driver">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-          </svg>
-          <span>Windows</span>
-          <span class="star-pill">★ 1.96k</span>
-        </a>
-        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 7h16M4 12h16M4 17h16"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow">
-              <span class="eyebrow-dot"></span>
-              <span>Clean-Room Rust · Linux &amp; Windows · Maxwell → Rubin</span>
-            </div>
-
-            <h1>
-              You paid for the silicon.<br />
-              <span class="accent">Own what it can do.</span>
-            </h1>
-
-            <p class="hero-lead">
-              <strong>nvdriver</strong> is a clean-room, MIT-licensed <code>#![no_std]</code> Rust kernel driver suite for NVIDIA GPUs —
-              <code>nvidia_rs.ko</code> on Linux and 100% pure-Rust <code>nvdriver_wddm.sys</code> on Windows.
-              It runs NVIDIA's <strong>unmodified userspace</strong> (CUDA, PyTorch, <code>llama.cpp</code>, Direct3D 12, Vulkan, NVML) while removing artificial policy locks.
-            </p>
-
-            <div class="hero-ctas">
-              <a class="btn btn-primary" href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.3.0/nvdriver-windows-v0.3.0-win64.msi">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/>
-                </svg>
-                Windows Installer (.msi v0.3.0)
-              </a>
-              <a class="btn btn-secondary" href="#install">
-                Linux Quickstart (v0.4.0)
-              </a>
-              <a class="btn btn-ghost" href="https://erichartford.com/quixiai-nvdriver" target="_blank" rel="noopener">
-                Read the REA Exposé →
-              </a>
-            </div>
-
-            <div class="hero-meta">
-              <a class="hero-meta-link" href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">Linux <strong class="mono">v0.4.0</strong> (10.1k ★)</a>
-              <span class="sep">·</span>
-              <a class="hero-meta-link" href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener">Windows <strong class="mono">v0.3.0</strong> Alpha (1.96k ★)</a>
-              <span class="sep">·</span>
-              <span>Zero proprietary blobs redistributed</span>
-            </div>
-          </div>
-
-          <!-- Interactive Live Capture Stage -->
-          <div class="hero-stage">
-            <div class="stage-chrome">
-              <div class="stage-chrome-left">
-                <span class="stage-live-dot"></span>
-                <span class="stage-title" id="stage-title">3DMark Steel Nomad · 4K D3D12</span>
-              </div>
-              <span class="stage-badge" id="stage-badge">126.92 FPS median (0.89× stock)</span>
-            </div>
-
-            <div class="stage-viewport" id="stage-viewport" title="Click to inspect full resolution">
-              <img id="stage-img" src="assets/img/bench-steel-nomad-2534.jpg" alt="3DMark Steel Nomad running on nvdriver_wddm.sys 20.0.16.2534 on an RTX 5090" />
-            </div>
-
-            <div class="stage-telemetry-bar">
-              <span class="stage-caption-text" id="stage-caption">RTX 5090 (GB202) · nvdriver_wddm.sys 20.0.16.2534 · 3840×2160 render target · 0 TDRs</span>
-              <span class="stage-caption-metric" id="stage-metric">Score 12,692</span>
-            </div>
-
-            <div class="stage-switcher" role="tablist" aria-label="Featured RTX 5090 captures">
-              <button class="stage-tab active" role="tab" aria-selected="true">
-                <span class="stage-tab-name">Steel Nomad</span>
-                <span class="stage-tab-stat">126.92 FPS</span>
-              </button>
-              <button class="stage-tab" role="tab" aria-selected="false">
-                <span class="stage-tab-name">Cyberpunk 2077</span>
-                <span class="stage-tab-stat">70.33 FPS · 1.02×</span>
-              </button>
-              <button class="stage-tab" role="tab" aria-selected="false">
-                <span class="stage-tab-name">Wukong UE5</span>
-                <span class="stage-tab-stat">109 FPS</span>
-              </button>
-              <button class="stage-tab" role="tab" aria-selected="false">
-                <span class="stage-tab-name">Solar Bay DXR</span>
-                <span class="stage-tab-stat">311.33 FPS</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- KPI Strip -->
-        <div class="kpi-strip">
-          <div class="kpi-card">
-            <div class="kpi-val">1,040.75 <span class="unit">GB/s</span></div>
-            <div class="kpi-label">V100 HBM2 Bandwidth (+26.6%)</div>
-            <div class="kpi-sub">Opt-in 1107 MHz HBM2 on Linux; 8.33 TB/s aggregate across 8× Tesla V100</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">1.03× <span class="unit">/ 86–89%</span></div>
-            <div class="kpi-label">RTX 5090 Windows vs. Stock 621.47</div>
-            <div class="kpi-sub">Paired D3D12 &amp; DXR 1.2 suite on build 20.0.16.2540: CPU-bound 1.03×, GPU-bound 86–89% of stock (same 621.47 UMD)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">2,107 <span class="unit">/ 2,107</span></div>
-            <div class="kpi-label">RM Controls &amp; 73/73 UVM Ioctls</div>
-            <div class="kpi-sub">Bitwise-checked against stock binaries via Unicorn CPU oracles &amp; VFIO silicon</div>
-          </div>
-          <div class="kpi-card rust">
-            <div class="kpi-val">100% <span class="unit">#![no_std]</span></div>
-            <div class="kpi-label">Zero SIMD · Stack &le; 1024 B</div>
-            <div class="kpi-sub">Pure Rust WDDM miniport on Windows (0 C/C++); thin C shim on Linux (no CONFIG_RUST)</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Purpose & Unlocks -->
-    <section class="section" id="purpose">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">01 · Purpose &amp; Forensic Receipts</div>
-            <h2>Why nvdriver exists</h2>
-            <p class="section-sub">
-              When we reverse-engineered NVIDIA's closed kernel binary (<code>nv-kernel.o_binary</code>, <code>580.178.04</code>), we didn't find isolated hardware errata — we found a centralized software-locking switchboard designed to segment hardware by product tier.
-            </p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="https://erichartford.com/quixiai-nvdriver" target="_blank" rel="noopener">
-            Full Forensic Write-Up →
-          </a>
-        </div>
-
-        <div class="mission-banner">
-          <div class="mission-card">
-            <div class="mission-num">Goal 01 · Parity First</div>
-            <h3>Exact stock hardware behavior, verified bit-for-bit</h3>
-            <p>
-              Every RM control, page-table format, firmware RPC, and WDDM escape is derived from the released stock drivers (<code>580.x</code> / <code>620.x</code>) using static reverse engineering, offline x86_64 Unicorn oracles, and paired real-silicon VFIO tests. An unlock is only worth having on a driver that already matches stock.
-            </p>
-          </div>
-          <div class="mission-card">
-            <div class="mission-num">Goal 02 · Hardware Over Policy</div>
-            <h3>Lift every artificial software gate — safely</h3>
-            <p>
-              Where stock holds silicon back by policy rather than physics — P2P kill tables, 256 MiB BAR1 caps, NVENC session limits, architecture cutoffs, virtualization allowlists, or locked clocks — <strong>nvdriver</strong> documents the exact gate and gives control back to the owner while preserving hardware thermal safety shutdowns.
-            </p>
-          </div>
-        </div>
-
-        <div class="locks-grid">
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">0x05d59820 · .rodata</span>
-              <span class="lock-status unlocked">Linux Unlocked</span>
-            </div>
-            <h3>50-Entry PCIe &amp; BAR1 P2P Kill Table</h3>
-            <p>
-              Entries 0–2 unconditionally block PCIe P2P on Ampere+ GeForce, Titan, and Blackwell+ fuse-gated cards <em>before</em> Entry 3 checks for enterprise PCIe switches — and VFIO passthrough blocks P2P unless Quadro.
-            </p>
-            <div class="lock-foot">
-              <strong>Verified:</strong> 43.6 GB/s 2-GPU P2P on RTX PRO 6000 Blackwell &amp; +12.2% prefill on 2× RTX 5060 Ti.
-            </div>
-          </article>
-
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">NVreg_EnableResizableBar</span>
-              <span class="lock-status unlocked">Linux Default-On</span>
-            </div>
-            <h3>256 MiB Resizable BAR1 Starvation</h3>
-            <p>
-              Stock Linux leaves Resizable BAR1 disabled by default on consumer cards, forcing 16–32 GiB GPUs through a tiny 256 MiB CPU window that throttles CPU-direct VRAM access and BAR1 P2P.
-            </p>
-            <div class="lock-foot">
-              <strong>Result:</strong> Auto-expands to the full supported ReBAR aperture at PCI probe (<code>enable_resizable_bar=1</code>).
-            </div>
-          </article>
-
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">_nv031458rm · 0x61a8330</span>
-              <span class="lock-status unlocked">Unified Driver</span>
-            </div>
-            <h3>Hardcoded Architecture Cutoffs</h3>
-            <p>
-              A single check (<code>arch &lt;= 0x15</code> bare metal, <code>&lt;= 0x17</code> vGPU host) shuts Maxwell, Pascal, and Volta (Tesla V100) out of open kernel modules while splitting newer generations onto separate branches.
-            </p>
-            <div class="lock-foot">
-              <strong>Result:</strong> Native Rust Pre-GSP (Maxwell–Volta) and GSP-RM (Turing–Rubin) unified in one codebase.
-            </div>
-          </article>
-
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">OBJGPU + 0x5419</span>
-              <span class="lock-status unlocked">Linux Default-On</span>
-            </div>
-            <h3>NVENC Caps &amp; Brand Switchboard</h3>
-            <p>
-              An 8-byte brand switchboard + 347-entry GeForce PCI ID table strips Quadro/NVS/Titan bits to cap concurrent NVENC streams, hides encoder telemetry, masks GR workstation caps, and skips PCIe/perf modes.
-            </p>
-            <div class="lock-foot">
-              <strong>Verified:</strong> 12/12 concurrent 720p NVENC streams on RTX 4060 vs. 8/12 cap on stock 580.
-            </div>
-          </article>
-
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">_nv036615rm / _nv033873rm</span>
-              <span class="lock-status unlocked">Linux Removed</span>
-            </div>
-            <h3>Hypervisor CPUID, CSP Allowlists &amp; Timers</h3>
-            <p>
-              Stock scans CPUID for <code>KVMKVMKVM</code>, enforces per-cloud-provider PCI ID allowlists, and runs hardcoded 20-minute and 24-hour GRID timers that throttle unlicensed virtual GPUs.
-            </p>
-            <div class="lock-foot">
-              <strong>Result:</strong> Zero hypervisor blocks, zero cloud allowlists, zero licensing throttle timers.
-            </div>
-          </article>
-
-          <article class="lock-card">
-            <div class="lock-head">
-              <span class="lock-addr">HBM2 / V/F / Mining SKUs</span>
-              <span class="lock-status optin">Opt-In + Watchdog</span>
-            </div>
-            <h3>HBM2 Overclocking, Mining Compute &amp; Tuning</h3>
-            <p>
-              Unlocks compute on mining cards (<code>CMP 100-210</code>, <code>170HX</code>, <code>50HX</code>, <code>P106-100</code>), zero-reboot ECC toggle, unprivileged profiling, live HBM2 scaling (<code>nvdriver-tune</code>), and Windows OC watchdog design.
-            </p>
-            <div class="lock-foot">
-              <strong>Verified:</strong> V100 HBM2 877.5 → 1107 MHz (+26.6% BW); P100 HBM2 +22% BW; -38.5% V100 idle power.
-            </div>
-          </article>
-        </div>
-
-        <div class="rea-callout">
-          <p>
-            <strong>Every hex offset and disassembly receipt is public.</strong> Inspect the full forensic audit of <code>nv-kernel.o_binary</code> or read Eric Hartford's walkthrough.
-          </p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a class="btn btn-secondary btn-sm" href="https://erichartford.com/quixiai-nvdriver" target="_blank" rel="noopener">erichartford.com/quixiai-nvdriver</a>
-            <a class="btn btn-ghost btn-sm" href="https://github.com/nvdriver/nvdriver/blob/master/reports/nvidia-580-artificial-restrictions-rea.md" target="_blank" rel="noopener">REA Technical Appendix (.md)</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Benchmarks -->
-    <section class="section" id="benchmarks">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">02 · Paired Silicon Benchmarks</div>
-            <h2>Measured against stock on the same hardware</h2>
-            <p class="section-sub">
-              Every comparison below runs identical workloads and stock userspace on the same physical GPU. No cherry-picked menus, no mismatched scenes, and open defects are stated up front.
-            </p>
-          </div>
-
-          <div class="tab-bar" role="tablist" aria-label="Benchmark platform selector">
-            <button class="tab-btn active" role="tab" aria-selected="true" data-tab-target="win-5090">
-              <span>Windows · RTX 5090</span>
-              <span class="pill">2026-12-23</span>
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" data-tab-target="linux-v100">
-              <span>Linux · Tesla V100</span>
-              <span class="pill">8× SXM2</span>
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" data-tab-target="linux-ada">
-              <span>Linux · RTX 4060 &amp; Multi-Gen</span>
-              <span class="pill">Ada / Blackwell</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 1: Windows RTX 5090 -->
-        <div class="tab-panel active" data-tab-panel="win-5090">
-          <div class="bench-layout">
-            <div class="panel">
-              <div class="panel-head">
-                <h3>Paired Suite: nvdriver_wddm.sys vs. Stock 621.47</h3>
-                <span class="panel-meta">RTX 5090 (GB202, 32 GiB) · Win 11 26300 · Median of 3 runs</span>
-              </div>
-
-              <div class="legend">
-                <span class="legend-item"><span class="swatch swatch-stock"></span>Stock NVIDIA 32.0.16.2147 (HAGS on)</span>
-                <span class="legend-item"><span class="swatch swatch-nv"></span>nvdriver_wddm.sys 20.0.16.2540</span>
-              </div>
-
-              <div class="bar-list">
-                <!-- Cyberpunk -->
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div>
-                      <span class="bar-title">Cyberpunk 2077 2.51</span>
-                      <span class="bar-sub">D3D12 · 1080p High · FSR2 Quality · CPU-bound</span>
-                    </div>
-                    <span class="delta-badge win">1.033× (+3.3%)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 621.47</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 96.8%"></div></div>
-                      <span class="bar-val">68.68 FPS <span style="color:var(--text-3)">(56.2)</span></span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2540</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>70.98 FPS</strong> <span style="color:var(--green-bright)">(58.1)</span></span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Wukong -->
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div>
-                      <span class="bar-title">Black Myth: Wukong</span>
-                      <span class="bar-sub">UE5 D3D12 · 1080p Cinematic · GPU-bound</span>
-                    </div>
-                    <span class="delta-badge near">0.893× (89.3%)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 621.47</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">122 FPS <span style="color:var(--text-3)">(109)</span></span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2540</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 89.3%"></div></div>
-                      <span class="bar-val"><strong>109 FPS</strong> <span style="color:var(--text-2)">(97)</span></span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Steel Nomad -->
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div>
-                      <span class="bar-title">3DMark Steel Nomad</span>
-                      <span class="bar-sub">D3D12 · 4K render target · GPU-bound</span>
-                    </div>
-                    <span class="delta-badge near">0.891× (89.1%)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 621.47</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">142.35 FPS · 14,235</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2540</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 89.1%"></div></div>
-                      <span class="bar-val"><strong>126.83 FPS</strong> · 12,683</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Solar Bay Extreme -->
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div>
-                      <span class="bar-title">3DMark Solar Bay Extreme</span>
-                      <span class="bar-sub">D3D12 + DXR 1.2 · 1440p Ray Tracing</span>
-                    </div>
-                    <span class="delta-badge near">0.856× (1% low +5.2%)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 621.47</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">360.97 FPS · 51,619</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver 2540</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 85.6%"></div></div>
-                      <span class="bar-val"><strong>309.05 FPS</strong> · 44,193</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="chart-note">
-                <strong>Strict pairing:</strong> Same physical RTX 5090 (KVM/VFIO, Ryzen 9 9950X), same stock <code>621.47</code> UMD, identical config SHA-256s, cold boot + 1 warm-up + 3 scored runs (0 TDRs, 0 display errors). Values in parentheses show 1% low FPS (5th pct for Wukong).
-                <a href="https://github.com/nvdriver/nvdriver-windows/blob/main/perf/scoreboard.md" target="_blank" rel="noopener">Full scoreboard &amp; SHA-256s →</a>
-              </div>
-            </div>
-
-            <!-- Right column: Progression chart + honest status -->
-            <div style="display:flex; flex-direction:column; gap:16px;">
-              <div class="panel">
-                <div class="panel-head">
-                  <h3>Engineering Velocity (% of Stock 621.47)</h3>
-                  <span class="panel-meta">Dec 22–24, 2026</span>
-                </div>
-                <div class="progress-chart-wrap" id="win-progress-chart"></div>
-                <div class="chart-note">
-                  <strong>What moved the numbers:</strong> Cyberpunk went from 20.45 FPS on build <code>2471</code> to 70.98 FPS on <code>2540</code> (3.47×). Moving the GR main image to VRAM (<code>2519</code>), compressible page kinds (<code>2520</code>) and BAR1 host-aperture upload heaps (<code>2534</code>) took Steel Nomad from 11,397 to 12,683 and Solar Bay Extreme from 36,585 to 44,193 (+20.8%). <strong>The cause of the remaining GPU-bound gap is not named yet.</strong> Ruled out by same-boot A/B runs on builds <code>2543</code>–<code>2551</code>: translation-cache invalidates, page cache attributes, completion by interrupt instead of polling, the graphics clock and timeslices. Single-function GPU probes are at 0.98–1.06 of stock; the one measured deficit is compute running beside graphics. Hardware queues and one channel group per context are in progress (<a href="https://github.com/nvdriver/nvdriver-windows/issues/131" target="_blank" rel="noopener">#131</a> / <a href="https://github.com/nvdriver/nvdriver-windows/issues/153" target="_blank" rel="noopener">#153</a>).
-                </div>
-              </div>
-
-              <div class="honesty-box">
-                <strong>Honest Alpha Status (2026-12-24):</strong>
-                <code>main</code> is at build <code>20.0.16.2552</code>. Not at parity: the 2026-12-23 capability sweep passes <strong>92/135</strong> checks vs. stock's 135 (16/16 D3D12 FL 12_2 / SM 6.8 / DXR 1.2, 3/3 D3D11, 3/3 DirectML, CUDA <code>6/6</code>, OpenCL <code>4/4</code>).
-                A GPU hang now ends in a driver reset instead of a bugcheck, but no soak test or fault-injection run has been done, so long sessions are not proven.
-                Not working: NVENC and NVDEC sessions (<a href="https://github.com/nvdriver/nvdriver-windows/issues/164" target="_blank" rel="noopener">#164</a>), Vulkan <code>vkCreateDevice</code> (<a href="https://github.com/nvdriver/nvdriver-windows/issues/130" target="_blank" rel="noopener">#130</a>), OpenGL framebuffer objects (<a href="https://github.com/nvdriver/nvdriver-windows/issues/159" target="_blank" rel="noopener">#159</a>), DLSS (<a href="https://github.com/nvdriver/nvdriver-windows/issues/129" target="_blank" rel="noopener">#129</a>), NVAPI (<a href="https://github.com/nvdriver/nvdriver-windows/issues/158" target="_blank" rel="noopener">#158</a>), D3D video decode (<a href="https://github.com/nvdriver/nvdriver-windows/issues/160" target="_blank" rel="noopener">#160</a>, <a href="https://github.com/nvdriver/nvdriver-windows/issues/161" target="_blank" rel="noopener">#161</a>), hardware-accelerated GPU scheduling (<a href="https://github.com/nvdriver/nvdriver-windows/issues/153" target="_blank" rel="noopener">#153</a>), idle power management (~12 W vs. 3.7 W, <a href="https://github.com/nvdriver/nvdriver-windows/issues/154" target="_blank" rel="noopener">#154</a>), and bare-metal HDMI/DP verification.
-                Overclocking control (power, clocks, voltage, with a kernel watchdog) has an approved design and is not implemented.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: Linux Tesla V100 -->
-        <div class="tab-panel" data-tab-panel="linux-v100">
-          <div class="bench-layout">
-            <div class="panel">
-              <div class="panel-head">
-                <h3>Tesla V100 (GV100) vs. Stock 580.178.04</h3>
-                <span class="panel-meta">Identical SXM2-32GB VFIO · 0-diff parity</span>
-              </div>
-
-              <div class="legend">
-                <span class="legend-item"><span class="swatch swatch-stock"></span>Proprietary 580.178.04 (877.5 MHz HBM2)</span>
-                <span class="legend-item"><span class="swatch swatch-nv"></span>nvdriver Default (877.5 MHz, Auto P8)</span>
-                <span class="legend-item"><span class="swatch swatch-tuned"></span>nvdriver Opt-In Tuned (1107 MHz HBM2 + V/F)</span>
-              </div>
-
-              <div class="bar-list">
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">PyTorch STREAM Triad</span><span class="bar-sub">768 MiB HBM2 bandwidth</span></div>
-                    <span class="delta-badge win">+26.6% (&gt;1 TB/s)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 79.0%"></div></div>
-                      <span class="bar-val">821.85 GB/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">Default</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 79.9%"></div></div>
-                      <span class="bar-val">831.78 GB/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">Opt-in 1107</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>1,040.75 GB/s</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">FP16 Tensor Core GEMM</span><span class="bar-sub">8192³ matrix multiply</span></div>
-                    <span class="delta-badge win">+9.7% to +13.5%</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 88.1%"></div></div>
-                      <span class="bar-val">97.69 TFLOPS</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">Default</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 93.3%"></div></div>
-                      <span class="bar-val">103.39 TFLOPS</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">1530 MHz V/F</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>110.83 TFLOPS</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">llama.cpp Prompt Eval (pp512)</span><span class="bar-sub">0-diff output digest</span></div>
-                    <span class="delta-badge win">+13.2%</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 88.4%"></div></div>
-                      <span class="bar-val">31,067 tok/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">Default</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 93.5%"></div></div>
-                      <span class="bar-val">32,886 tok/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">Opt-in Tuned</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>35,162 tok/s</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">4-GPU NVLink 2.0 Bidir (NV2 Mesh)</span><span class="bar-sub">24/24 links @ 25.781 Gbps</span></div>
-                    <span class="delta-badge win">103.2% parity</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 96.9%"></div></div>
-                      <span class="bar-val">94.00 GB/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>96.98 GB/s</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">Idle Power (1-GPU SXM2, lower is better)</span><span class="bar-sub">Auto P8 300 MHz / 650 mV</span></div>
-                    <span class="delta-badge win">-38.5% (-16.2 W)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">42.00 W</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvdriver P8</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 61.5%"></div></div>
-                      <span class="bar-val"><strong>25.83 W</strong></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:16px;">
-              <div class="panel">
-                <div class="panel-head">
-                  <h3>Additional V100 Metrics</h3>
-                  <span class="panel-meta">vs. Stock 580.178.04</span>
-                </div>
-                <div class="table-wrap" style="border:0;">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Workload</th>
-                        <th class="num">Stock</th>
-                        <th class="num">nvdriver</th>
-                        <th class="num">Delta</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>HBM2 D2D Copy (512 MiB)</td>
-                        <td class="num">819.01 GB/s</td>
-                        <td class="num highlight">1,018.28 GB/s</td>
-                        <td class="num highlight">+24.3%</td>
-                      </tr>
-                      <tr>
-                        <td>LayerNorm + GELU</td>
-                        <td class="num">2.612 ms</td>
-                        <td class="num highlight">2.126 ms</td>
-                        <td class="num highlight">1.23×</td>
-                      </tr>
-                      <tr>
-                        <td>Transformer Fwd + Bwd</td>
-                        <td class="num">13.245 ms</td>
-                        <td class="num highlight">12.789 ms</td>
-                        <td class="num highlight">1.04×</td>
-                      </tr>
-                      <tr>
-                        <td>PCIe Pinned H2D / D2H</td>
-                        <td class="num">12.39 / 13.16</td>
-                        <td class="num">12.40 / 13.16</td>
-                        <td class="num">100%</td>
-                      </tr>
-                      <tr>
-                        <td><code>llama.cpp</code> Gen (tg128)</td>
-                        <td class="num">516.84 tok/s</td>
-                        <td class="num">498.70 tok/s</td>
-                        <td class="num">96.5%</td>
-                      </tr>
-                      <tr>
-                        <td>Live Power Cap (<code>-pl</code>)</td>
-                        <td class="num">300→185 W</td>
-                        <td class="num highlight">5 Hz PMU V/F</td>
-                        <td class="num highlight">Parity</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="panel">
-                <div class="panel-head">
-                  <h3>8× V100-SXM2-32GB Bare-Metal Production</h3>
-                  <span class="panel-meta">256 GiB VRAM · 0 faults</span>
-                </div>
-                <div class="cluster-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0;">
-                  <div class="cluster-stat">
-                    <div class="val">8.33 TB/s</div>
-                    <div class="lbl">Aggregate HBM2 Triad</div>
-                    <div class="sub">1,041.3–1,041.9 GB/s per GPU</div>
-                  </div>
-                  <div class="cluster-stat">
-                    <div class="val">776.14 TF</div>
-                    <div class="lbl">8-GPU FP16 GEMM</div>
-                    <div class="sub">Simultaneous @ 1290 MHz</div>
-                  </div>
-                  <div class="cluster-stat">
-                    <div class="val">497,072/s</div>
-                    <div class="lbl">DDP Transformer tok/s</div>
-                    <div class="sub">275.4 TF eff. · 0.0 weight diff</div>
-                  </div>
-                  <div class="cluster-stat">
-                    <div class="val">59.71 GB/s</div>
-                    <div class="lbl">NCCL AllReduce BusBW</div>
-                    <div class="sub">FP16 256 MiB · max_err = 0.0</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: Linux RTX 4060 & Cross-Arch -->
-        <div class="tab-panel" data-tab-panel="linux-ada">
-          <div class="bench-layout">
-            <div class="panel">
-              <div class="panel-head">
-                <h3>GeForce RTX 4060 (AD107) vs. Stock 580.196.07</h3>
-                <span class="panel-meta">GSP-RM · VFIO + Standalone Stage 2 Desktop</span>
-              </div>
-
-              <div class="bar-list">
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">Cold CUDA Init (lower is better)</span><span class="bar-sub">No nvidia-persistenced, median of 3</span></div>
-                    <span class="delta-badge win">9.8× faster (-89.8%)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">1,632.8 ms</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvidia_rs</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 10.2%"></div></div>
-                      <span class="bar-val"><strong>167.0 ms</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">Concurrent 720p H.264 NVENC Streams</span><span class="bar-sub">unlock_nvenc_sessions=1 (default)</span></div>
-                    <span class="delta-badge win">12 / 12 (Cap Removed)</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 66.7%"></div></div>
-                      <span class="bar-val">8 / 12 (err 21)</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvidia_rs</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>12 / 12</strong> (0 err)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">VRAM STREAM Triad</span><span class="bar-sub">GDDR6 warm bandwidth</span></div>
-                    <span class="delta-badge win">100% def · +15.4% tuned</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 86.7%"></div></div>
-                      <span class="bar-val">253.76 GB/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">No CUDA P2</span>
-                      <div class="bar-track"><div class="bar-fill nv" style="width: 89.3%"></div></div>
-                      <span class="bar-val">261.43 GB/s</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">+200 / +2000</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 100%"></div></div>
-                      <span class="bar-val"><strong>292.75 GB/s</strong></span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bar-group-head">
-                    <div><span class="bar-title">CPU Launch Submit Latency (lower is better)</span><span class="bar-sub">Locked clocks</span></div>
-                    <span class="delta-badge win">-14.0% latency</span>
-                  </div>
-                  <div class="bar-rows">
-                    <div class="bar-row">
-                      <span class="bar-row-label">Stock 580</span>
-                      <div class="bar-track"><div class="bar-fill stock" style="width: 100%"></div></div>
-                      <span class="bar-val">1.93 µs</span>
-                    </div>
-                    <div class="bar-row">
-                      <span class="bar-row-label">nvidia_rs</span>
-                      <div class="bar-track"><div class="bar-fill tuned" style="width: 86.0%"></div></div>
-                      <span class="bar-val"><strong>1.66 µs</strong></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="chart-note">
-                <strong>Standalone Stage 2 Desktop on RTX 4060 (zero stock modules):</strong>
-                <code>3440×1440@50Hz</code> KMS/Wayland · <code>vkmark 11,392</code> · <code>glmark2-wayland 6,182</code> · <code>CursorImm 5.6 µs/move</code> · 4K60 NVDEC <code>154 fps</code> · HDMI audio ELD + 48 kHz ALSA PCM.
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head">
-                <h3>Cross-Architecture Silicon Highlights</h3>
-                <span class="panel-meta">Linux nvdriver</span>
-              </div>
-              <div class="table-wrap" style="border:0;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>GPU (Arch)</th>
-                      <th>Measured Result vs. Proprietary</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>RTX PRO 6000 Blackwell</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">2× GB202 · VFIO</span></td>
-                      <td>BF16 <strong>426 TFLOPS</strong>, FP8 <strong>~830 TFLOPS/card</strong> bit-exact; 2-GPU P2P <strong>43.6 GB/s</strong> unlocked (<code>false</code> on stock).</td>
-                    </tr>
-                    <tr>
-                      <td><strong>RTX 5060 Ti</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">2× GB206 · 16 GiB BAR1</span></td>
-                      <td>Bare-metal PyTorch 2.11 + <code>llama.cpp</code> stock parity; contributor 2-GPU build <strong>+10.4–12.2%</strong> tensor-split prefill vs. stock 615.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>RTX 4090</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">AD102 · Wave 13 PR stack</span></td>
-                      <td><strong>49/61</strong> metrics &ge; stock 620.85.02, <strong>-23.3%</strong> total kernel ioctl time; standalone dual DP (<code>4K@240Hz</code> DSC HDR10 + VRR).</td>
-                    </tr>
-                    <tr>
-                      <td><strong>RTX A4500</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">GA102GL · Bare metal</span></td>
-                      <td><code>llama.cpp</code> vs. stock 620.73: Qwen3.8-27B <strong>+2.5% / +1.3%</strong>, gemma-4-26B <strong>+1.2% / +0.8%</strong>.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>RTX 3080 Ti</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">GA102 · Bare metal</span></td>
-                      <td>Dual-4K@60Hz GNOME Wayland desktop, OpenGL Xonotic <strong>250 fps</strong>, Vulkan Counter-Strike 2 (Stage 1 bridge).</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Tesla P100</strong><br /><span class="mono" style="font-size:0.74rem;color:var(--text-2)">2× GP100 · Pre-GSP</span></td>
-                      <td><code>p100_hbm_ndiv=62</code> (837 MHz HBM2): <strong>+22%</strong> copy bandwidth &amp; <strong>+7%</strong> 27B <code>llama.cpp</code> tok/s (0/130 token diffs).</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Screenshots -->
-    <section class="section" id="screenshots">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">03 · Real-Silicon Captures</div>
-            <h2>Running live on pure-Rust nvdriver</h2>
-            <p class="section-sub">
-              Unedited 1920×1080 captures from the 2026-12-23 paired RTX 5090 benchmark campaign on <code>nvdriver_wddm.sys</code> <code>20.0.16.2534</code> — zero C/C++ kernel code. Click any capture to inspect full resolution.
-            </p>
-          </div>
-
-          <div class="filter-pills" role="group" aria-label="Filter screenshots">
-            <button class="filter-pill active" data-gallery-filter="all">All (12)</button>
-            <button class="filter-pill" data-gallery-filter="ingame">In-Game Renders (9)</button>
-            <button class="filter-pill" data-gallery-filter="scorecard">Official Scorecards (3)</button>
-          </div>
-        </div>
-
-        <div class="gallery-grid" id="gallery-grid"></div>
-      </div>
-    </section>
-
-    <!-- Installers -->
-    <section class="section" id="install">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">04 · Downloads &amp; Installation</div>
-            <h2>Install nvdriver</h2>
-            <p class="section-sub">
-              Both drivers are strict clean-room builds with zero proprietary NVIDIA binaries redistributed. Firmware and userspace libraries are loaded directly from your own installed NVIDIA package.
-            </p>
-          </div>
-        </div>
-
-        <div class="install-grid">
-          <!-- Windows Installer -->
-          <div class="install-card featured">
-            <div class="install-head">
-              <div>
-                <div class="install-platform">Windows 10 / 11 · x64</div>
-                <h3>nvdriver-windows</h3>
-              </div>
-              <span class="version-chip alpha">v0.3.0 Alpha</span>
-            </div>
-
-            <p class="install-desc">
-              100% pure <code>#![no_std]</code> Rust WDDM kernel-mode driver (<code>nvdriver_wddm.sys</code>). The <code>.msi</code> trusts the test certificate, installs via <code>pnputil</code>, wires your local DriverStore UMD paths, and registers cleanly in <strong>Windows Settings → Apps</strong> for one-click rollback.
-            </p>
-
-            <div class="download-stack">
-              <a class="btn btn-primary" href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.3.0/nvdriver-windows-v0.3.0-win64.msi">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/>
-                </svg>
-                Download .msi (712 KB)
-              </a>
-              <a class="btn btn-secondary" href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.3.0/nvdriver-windows-v0.3.0-win64.zip">
-                Portable .zip (217 KB)
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.3.0/SHA256SUMS.txt" target="_blank" rel="noopener">
-                SHA-256
-              </a>
-            </div>
-
-            <div class="code-block">
-              <div class="code-header">
-                <span>PowerShell (Administrator) · Pre-WHQL Test Signing &amp; Portable Install</span>
-                <button class="copy-btn" data-copy-target="cmd-win">Copy</button>
-              </div>
-              <pre id="cmd-win"><span class="c"># 1. Enable test-signing (Secure Boot off) &amp; reboot</span>
-<span class="k">bcdedit</span> /set testsigning on
-
-<span class="c"># 2. Double-click the .msi, OR run from the .zip:</span>
-.\install_driver.ps1
-
-<span class="c"># Roll back cleanly to stock nvlddmkm.sys anytime:</span>
-.\install_driver.ps1 -Uninstall</pre>
-            </div>
-
-            <ul class="install-notes">
-              <li><strong>Silicon scope:</strong> Live-verified on RTX 5090 (<code>GB202</code>) in a KVM/VFIO guest; Maxwell–Blackwell HALs wired for community testing.</li>
-              <li><strong>Test-signing caveat:</strong> Games with kernel anti-cheat commonly refuse to run in test-signing mode. Test in a disposable VM first.</li>
-            </ul>
-
-            <div class="install-links">
-              <a href="https://github.com/nvdriver/nvdriver-windows/releases/tag/v0.3.0" target="_blank" rel="noopener">Release Notes v0.3.0 →</a>
-              <a href="https://github.com/nvdriver/nvdriver-windows/blob/main/docs/INSTALL.md" target="_blank" rel="noopener">Build from Source (WDK) →</a>
-              <a href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener">GitHub Repo →</a>
-            </div>
-          </div>
-
-          <!-- Linux Installer -->
-          <div class="install-card">
-            <div class="install-head">
-              <div>
-                <div class="install-platform">Linux 5.15 – 7.3+ · x86_64 &amp; ARM64</div>
-                <h3>nvdriver (nvidia_rs.ko)</h3>
-              </div>
-              <span class="version-chip">v0.4.0 · DKMS</span>
-            </div>
-
-            <p class="install-desc">
-              Builds <code>nvidia_rs.ko</code> (with built-in UVM) plus standalone <code>nvidia_rs_modeset.ko</code>, <code>nvidia_rs_drm.ko</code>, <code>nvidia_rs_peermem.ko</code>, and stock module bridges — without requiring <code>CONFIG_RUST</code> in your Linux kernel.
-            </p>
-
-            <div class="download-stack">
-              <a class="btn btn-secondary" href="https://github.com/nvdriver/nvdriver/releases/tag/v0.4.0" target="_blank" rel="noopener">
-                Release v0.4.0
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/nvdriver/nvdriver/blob/master/docs/INSTALL.md" target="_blank" rel="noopener">
-                Distro Install Guide
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/nvdriver/nvdriver/blob/master/docs/GPU_BRINGUP_GUIDE.md" target="_blank" rel="noopener">
-                VFIO Safe Bring-Up
-              </a>
-            </div>
-
-            <div class="code-block">
-              <div class="code-header">
-                <span>Linux Shell · Build, Offline Gate &amp; Install</span>
-                <button class="copy-btn" data-copy-target="cmd-linux">Copy</button>
-              </div>
-              <pre id="cmd-linux">git clone https://github.com/nvdriver/nvdriver.git
-cd nvdriver
-
-<span class="c"># Build modules (add ARCH=arm64 for ARM64 PCIe SBCs)</span>
-<span class="k">make</span> modules
-
-<span class="c"># Optional: run offline unit, Unicorn &amp; QEMU gate</span>
-sh tools/validate_all.sh --offline
-
-<span class="c"># Extract local firmware, sign MOK, install</span>
-./install.sh   <span class="c"># Roll back anytime: ./uninstall.sh</span></pre>
-            </div>
-
-            <ul class="install-notes">
-              <li><strong>Distros &amp; Secure Boot:</strong> Tested across Ubuntu/Debian, Arch/CachyOS, Fedora, and NixOS; includes DKMS packaging and automatic MOK signing when enrolled.</li>
-              <li><strong>Firmware:</strong> <code>./install.sh</code> copies/extracts firmware from your locally installed stock NVIDIA package (<code>580.178.04</code> / <code>615+</code> / <code>620+</code>).</li>
-            </ul>
-
-            <div class="install-links">
-              <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/MODULE_PARAMETERS.md" target="_blank" rel="noopener">Module Parameters →</a>
-              <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/AUTO_TUNE.md" target="_blank" rel="noopener">nvdriver-tune Guide →</a>
-              <a href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">GitHub Repo →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GPU Support Matrix -->
-    <section class="section" id="matrix">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">05 · Hardware Coverage</div>
-            <h2>Architecture support matrix</h2>
-            <p class="section-sub">
-              One unified driver design spanning Maxwell through Rubin — native Rust Pre-GSP for older silicon and GSP-RM for Turing onward. Filter by status or inspect the full 43-chip matrices on GitHub.
-            </p>
-          </div>
-
-          <div class="filter-pills" role="group" aria-label="Filter GPU families">
-            <button class="filter-pill active" data-matrix-filter="all">All Generations</button>
-            <button class="filter-pill" data-matrix-filter="silicon">Silicon Verified</button>
-            <button class="filter-pill" data-matrix-filter="pregsp">Pre-GSP Native Rust</button>
-            <button class="filter-pill" data-matrix-filter="gsprm">GSP-RM</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Architecture</th>
-                <th>Example GPUs</th>
-                <th>Path</th>
-                <th>Linux Status</th>
-                <th>Windows Status</th>
-                <th>Measured Highlights</th>
-              </tr>
-            </thead>
-            <tbody id="gpu-matrix-body">
-              <tr data-tags="gsprm">
-                <td><strong>Rubin</strong> <span class="mono" style="color:var(--text-2)">GR100</span></td>
-                <td>Rubin Datacenter</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>R620 GSP-RM arch profile &amp; framing verified offline; awaiting silicon.</td>
-              </tr>
-              <tr data-tags="gsprm silicon">
-                <td><strong>Blackwell 2</strong> <span class="mono" style="color:var(--text-2)">GB202–207</span></td>
-                <td>RTX 5090–5050, RTX PRO Blackwell</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill partial">Silicon Partial</span></td>
-                <td><span class="status-pill partial">RTX 5090 Live</span></td>
-                <td><strong>Win RTX 5090:</strong> 1.03× CP2077, 86–89% D3D12/DXR · <strong>Linux:</strong> ~830 TF FP8 + 43.6 GB/s P2P (PRO 6000); +12.2% prefill (5060 Ti).</td>
-              </tr>
-              <tr data-tags="gsprm">
-                <td><strong>Blackwell 1 &amp; Hopper</strong> <span class="mono" style="color:var(--text-2)">GB100 / GH100</span></td>
-                <td>B200, B100, H200, H100</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>MMU V3, FMC &amp; GSP-RM 580/620 protocols verified offline; awaiting silicon.</td>
-              </tr>
-              <tr data-tags="gsprm silicon">
-                <td><strong>Ada Lovelace</strong> <span class="mono" style="color:var(--text-2)">AD102–107</span></td>
-                <td>RTX 4090–4050, L40S, RTX 500 Ada</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill verified">Silicon Verified</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td><strong>RTX 4060:</strong> 9.8× cold CUDA, 12/12 NVENC, Stage 2 Wayland + HDMI audio · <strong>RTX 4090:</strong> Wave 13 branch 49/61 &ge; stock, 4K@240Hz DSC.</td>
-              </tr>
-              <tr data-tags="gsprm silicon">
-                <td><strong>Ampere</strong> <span class="mono" style="color:var(--text-2)">GA100–107</span></td>
-                <td>A100, RTX 3090–3050, A4500, CMP 170HX</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill verified">Silicon Verified</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>4× A100 80 GiB LLM serving; RTX 3080 Ti dual-4K Wayland + CS2; RTX A4500 +2.5% <code>llama.cpp</code>; CMP 170HX unlocked.</td>
-              </tr>
-              <tr data-tags="gsprm silicon">
-                <td><strong>Turing</strong> <span class="mono" style="color:var(--text-2)">TU102–117</span></td>
-                <td>RTX 2080 Ti–2060, GTX 1650, T4, CMP 50HX</td>
-                <td><span class="path-badge">GSP-RM</span></td>
-                <td><span class="status-pill verified">Silicon Verified</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>25/25 CUDA parity + NVENC/NVDEC on GTX 1650 &amp; RTX 2060; Quadro RTX 4000 Mobile NixOS; CMP 50HX 16 GiB ReBAR unlocked.</td>
-              </tr>
-              <tr data-tags="pregsp silicon">
-                <td><strong>Volta</strong> <span class="mono" style="color:var(--text-2)">GV100</span></td>
-                <td>Tesla V100, Quadro GV100, CMP 100-210</td>
-                <td><span class="path-badge">Pre-GSP Native</span></td>
-                <td><span class="status-pill verified">100% 0-Diff</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td><strong>8× V100:</strong> 8.33 TB/s HBM2 (+26.6%), +13.5% FP16, -38.5% idle W, 24/24 NVLink 2.0 · 6× Quadro GV100 &amp; CMP 100-210 live.</td>
-              </tr>
-              <tr data-tags="pregsp silicon">
-                <td><strong>Pascal</strong> <span class="mono" style="color:var(--text-2)">GP100–108</span></td>
-                <td>Tesla P100, P40, GTX 1080 Ti–1050 Ti, P106</td>
-                <td><span class="path-badge">Pre-GSP Native</span></td>
-                <td><span class="status-pill partial">Silicon Partial</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>2× Tesla P100 +22% HBM2 BW &amp; +7% 27B <code>llama.cpp</code>; GTX 1080 Ti Boost 3.0 &amp; CUDA; P106-100 unlocked. Display pending.</td>
-              </tr>
-              <tr data-tags="pregsp">
-                <td><strong>Maxwell 1 &amp; 2</strong> <span class="mono" style="color:var(--text-2)">GM107–206</span></td>
-                <td>GTX 980 Ti–750 Ti, Tesla M40 / M10</td>
-                <td><span class="path-badge">Pre-GSP Native</span></td>
-                <td><span class="status-pill bringup">Active Bring-Up</span></td>
-                <td><span class="status-pill offline">Offline Wired</span></td>
-                <td>GM10x/GM20x telemetry, clocks &amp; VRAM sizing on <code>master</code>; CUDA &amp; <code>llama.cpp</code> running on M40/M10/750 Ti dev branches.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:18px; font-size:0.86rem;">
-          <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/GPU_SUPPORT_MATRIX.md" target="_blank" rel="noopener">Full Linux 43-Chip Matrix →</a>
-          <a href="https://github.com/nvdriver/nvdriver-windows/blob/main/docs/PARITY_AND_UNLOCKS.md" target="_blank" rel="noopener">Full Windows Parity &amp; Unlocks Matrix →</a>
-          <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/FIELD_REPORTS.md" target="_blank" rel="noopener">Community Field Reports →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Architecture & Methodology -->
-    <section class="section" id="architecture">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">06 · Engineering Architecture</div>
-            <h2>Clean-room Rust from registers to userspace</h2>
-            <p class="section-sub">
-              Built with strict kernel hygiene and an evidence-first reverse-engineering loop: never guess hardware protocols, verify every byte offline in emulation, then prove it side-by-side on physical silicon.
-            </p>
-          </div>
-        </div>
-
-        <div class="arch-grid">
-          <div class="panel">
-            <div class="panel-head">
-              <h3>Linux Driver Stack</h3>
-              <span class="panel-meta">nvidia_rs.ko · x86_64 &amp; ARM64</span>
-            </div>
-            <div class="stack-diagram">
-              <div class="stack-layer">
-                <div>
-                  <div class="stack-layer-name">Unmodified NVIDIA Userspace</div>
-                  <div class="stack-layer-sub">libcuda.so · NVML · PyTorch · llama.cpp · Vulkan · OpenGL · NVENC/NVDEC</div>
-                </div>
-                <span class="stack-layer-tag">580 / 620 ABI</span>
-              </div>
-              <div class="stack-layer">
-                <div>
-                  <div class="stack-layer-name">Thin Linux C Shim &amp; Companion Modules</div>
-                  <div class="stack-layer-sub">PCI, chardev, DMA, hwmon, dma-buf · modeset / drm / peermem · stock bridges</div>
-                </div>
-                <span class="stack-layer-tag">No CONFIG_RUST</span>
-              </div>
-              <div class="stack-layer rust-layer">
-                <div>
-                  <div class="stack-layer-name">#![no_std] Rust Core (nv_rs_core + nv_rs_kernel)</div>
-                  <div class="stack-layer-sub">Pre-GSP &amp; GSP-RM · MMU V1–V3 · FIFO · 2,107 RM controls · 73 UVM ioctls · PMU</div>
-                </div>
-                <span class="stack-layer-tag">0 SIMD · &le;1 KB stack</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h3>Windows WDDM Driver Stack</h3>
-              <span class="panel-meta">nvdriver_wddm.sys · 0 C/C++</span>
-            </div>
-            <div class="stack-diagram">
-              <div class="stack-layer">
-                <div>
-                  <div class="stack-layer-name">Windows Apps &amp; Local NVIDIA UMD</div>
-                  <div class="stack-layer-sub">Direct3D 12/11 · DirectML · Vulkan · OpenGL · CUDA · DriverStore UMD</div>
-                </div>
-                <span class="stack-layer-tag">R580 / R620 UMD</span>
-              </div>
-              <div class="stack-layer">
-                <div>
-                  <div class="stack-layer-name">Windows Graphics Kernel (dxgkrnl.sys)</div>
-                  <div class="stack-layer-sub">WDDM VidMm · VidSch · VidPn · D3DKMT Escapes · \\.\NvAdminDevice</div>
-                </div>
-                <span class="stack-layer-tag">ntoskrnl + HAL only</span>
-              </div>
-              <div class="stack-layer ember-layer">
-                <div>
-                  <div class="stack-layer-name">100% Pure Rust Miniport &amp; GPU Core</div>
-                  <div class="stack-layer-sub">#![forbid(unsafe_code)] in nv-win-abi &amp; nv-win-core · 6/6 hygiene gate</div>
-                </div>
-                <span class="stack-layer-tag">FORCE_INTEGRITY</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="method-steps">
-          <div class="method-step">
-            <div class="method-step-num">STEP 01 · STATIC REA</div>
-            <h4>Reverse-engineer first</h4>
-            <p>Inspect stock binaries with <a href="https://rea.tools/" target="_blank" rel="noopener">REA</a> for exact struct offsets, bitmasks, BAR0 register orders, and error paths before writing a single line of Rust.</p>
-          </div>
-          <div class="method-step">
-            <div class="method-step-num">STEP 02 · UNICORN ORACLES</div>
-            <h4>Bitwise offline diffing</h4>
-            <p>Run stock x86_64 machine code and compiled Rust side-by-side in Unicorn emulation across 28,889 mocked registers — zero byte diffs allowed.</p>
-          </div>
-          <div class="method-step">
-            <div class="method-step-num">STEP 03 · VFIO SILICON</div>
-            <h4>Paired real-GPU testing</h4>
-            <p>Boot stock and nvdriver in isolated KVM/VFIO guests on the same physical GPU and diff deterministic FNV-1a output digests and frame logs.</p>
-          </div>
-          <div class="method-step">
-            <div class="method-step-num">STEP 04 · HYGIENE GATE</div>
-            <h4>Kernel ABI enforcement</h4>
-            <p>Every build passes automated binary audits: zero SIMD/x87, zero GOT/unwind leaks, bounded stack frames (&le;1,024 B), clean module unload.</p>
-          </div>
-        </div>
-
-        <div class="rea-callout thanks-callout">
-          <div>
-            <div class="thanks-kicker">Special Thanks · Powered by REA</div>
-            <p>
-              <strong>Special thanks to the REA team (<a href="https://github.com/morluto/rea" target="_blank" rel="noopener">morluto</a>)</strong> for building <strong>Reverse Engineer Anything (REA)</strong> — the reverse-engineering tooling behind nvdriver's clean-room, evidence-first workflow on both Linux and Windows.
-            </p>
-          </div>
-          <div class="thanks-actions">
-            <a class="btn btn-secondary btn-sm" href="https://rea.tools/" target="_blank" rel="noopener">rea.tools →</a>
-            <a class="btn btn-ghost btn-sm" href="https://github.com/morluto/rea" target="_blank" rel="noopener">github.com/morluto/rea →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Ecosystem -->
-    <section class="section" id="ecosystem">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">07 · The nvdriver Organization</div>
-            <h2>Open-source GPU ecosystem</h2>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/nvdriver" target="_blank" rel="noopener">
-            Browse github.com/nvdriver →
-          </a>
-        </div>
-
-        <div class="repo-cards">
-          <a class="repo-card" href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/nvdriver</span>
-              <span class="repo-stars">★ 10.1k</span>
-            </div>
-            <p class="repo-desc">Clean-room Rust Linux kernel driver (Maxwell–Rubin) with stock 580/620 CUDA, NVML, Vulkan, and DRM/KMS compatibility.</p>
-          </a>
-
-          <a class="repo-card" href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/nvdriver-windows</span>
-              <span class="repo-stars">★ 1.96k</span>
-            </div>
-            <p class="repo-desc">100% pure-Rust WDDM Windows kernel driver (nvdriver_wddm.sys) for Direct3D 11/12 gaming, DirectML, desktop, and compute.</p>
-          </a>
-
-          <a class="repo-card" href="https://github.com/nvdriver/up2p" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/up2p</span>
-              <span class="repo-stars">Rust · dma-buf</span>
-            </div>
-            <p class="repo-desc">Clean-room Rust universal cross-vendor GPU P2P over Linux dma-buf and PCIe P2PDMA across NVIDIA, AMD, and Intel GPUs.</p>
-          </a>
-
-          <a class="repo-card" href="https://github.com/nvdriver/nvdriver-core" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/nvdriver-core</span>
-              <span class="repo-stars">Shared Core</span>
-            </div>
-            <p class="repo-desc">Shared clean-room Rust GPU hardware core abstractions designed to power cross-OS nvdriver backends.</p>
-          </a>
-
-          <a class="repo-card" href="https://github.com/nvdriver/nvdriver-firmware" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/nvdriver-firmware</span>
-              <span class="repo-stars">GSP Archives</span>
-            </div>
-            <p class="repo-desc">Versioned NVIDIA GSP firmware metadata and reference tooling for multi-generation nvdriver bring-up.</p>
-          </a>
-
-          <a class="repo-card" href="https://github.com/nvdriver/neural-supersampling" target="_blank" rel="noopener">
-            <div class="repo-card-top">
-              <span class="repo-name">nvdriver/neural-supersampling</span>
-              <span class="repo-stars">Research</span>
-            </div>
-            <p class="repo-desc">Open neural supersampling research companion repository under the nvdriver organization.</p>
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <div class="brand" style="font-size:1.05rem;">
-          <span class="brand-slashes">//</span>
-          <span>nvdriver</span>
-        </div>
-        <p class="footer-disclaimer">
-          <strong>Clean-Room Policy &amp; Disclaimer:</strong> nvdriver is an independent, unofficial open-source project released under the MIT License. It is not affiliated with, endorsed by, or sponsored by NVIDIA Corporation or Microsoft Corporation. Zero proprietary NVIDIA binaries, firmware blobs, or copied code are redistributed.
-        </p>
-      </div>
-
-      <div class="footer-right">
-        <div class="footer-links">
-          <a href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">Linux Driver</a>
-          <a href="https://github.com/nvdriver/nvdriver-windows" target="_blank" rel="noopener">Windows Driver</a>
-          <a href="https://erichartford.com/quixiai-nvdriver" target="_blank" rel="noopener">Blog Exposé</a>
-          <a href="https://rea.tools/" target="_blank" rel="noopener">REA Tools</a>
-          <a href="https://github.com/nvdriver/nvdriver/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
-          <a href="https://github.com/nvdriver/nvdriver/blob/master/SECURITY.md" target="_blank" rel="noopener">Security</a>
-        </div>
-        <div>Founded by <strong>Eric Hartford (QuixiAI)</strong> &amp; the nvdriver maintainers and contributors.</div>
-        <div>Special thanks to the <strong>REA team (morluto)</strong> — <a href="https://rea.tools/" target="_blank" rel="noopener">rea.tools</a> · <a href="https://github.com/morluto/rea" target="_blank" rel="noopener">github.com/morluto/rea</a>.</div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Full-Resolution Screenshot Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-    <div class="lightbox-dialog">
-      <div class="lightbox-bar">
-        <span class="lightbox-title" id="lb-title"></span>
-        <div class="lightbox-controls">
-          <button class="lb-btn" id="lb-prev" aria-label="Previous screenshot">← Prev</button>
-          <button class="lb-btn" id="lb-next" aria-label="Next screenshot">Next →</button>
-          <button class="lb-btn" id="lb-close" aria-label="Close lightbox">Esc ✕</button>
-        </div>
-      </div>
-      <div class="lightbox-media">
-        <img id="lb-img" src="" alt="" />
-      </div>
-      <div class="lightbox-foot">
-        <span id="lb-desc"></span>
-        <span class="mono" id="lb-meta"></span>
-      </div>
-    </div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="top wrap">
+    <a class="brand" href="#" aria-label="nvdriver home">
+      <svg width="41" height="24" viewBox="0 0 28 16" aria-hidden="true"><path fill="currentColor" d="M0 16 7 0h6L6 16zm9 0 7-16h5l7 16h-6l-3.5-8z"/></svg>nvdriver
+    </a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sections" aria-label="Navigation" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8H22M2 16H22"/></svg>
+    </button>
+    <nav id="sections" aria-label="Main">
+      <a href="#locks">Features</a>
+      <a href="#numbers">Benchmarks</a>
+      <a href="#cards">GPU support</a>
+      <a href="#captures">Gallery</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="docs" href="https://github.com/nvdriver/nvdriver/tree/master/docs">Docs <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
   </div>
+</header>
 
-  <script src="app.js?v=5"></script>
+<main id="main">
+  <section class="hero">
+    <div class="wrap stage">
+      <div class="intro">
+        <p class="eyebrow">Linux <span>/</span> Windows</p>
+        <h1>Your GPU.<br><em>Your rules.</em></h1>
+        <p class="summary">Open-source kernel drivers for NVIDIA GPUs, written in Rust. Keep your CUDA libraries. Lift the software limits.</p>
+      <div class="go">
+        <a class="pad" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Get the driver</a>
+        <a class="pad bare" href="https://github.com/nvdriver/nvdriver">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.2-1.19 3.2-1.19.64 1.61.24 2.79.12 3.08.74.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.18c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub
+        </a>
+      </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <svg id="wave" viewBox="0 0 1200 800" fill="none" preserveAspectRatio="none"></svg>
+        <img src="assets/img/nvdriver.webp" width="1596" height="1463" fetchpriority="high" alt="">
+      </div>
+    </div>
+    <dl class="stats wrap" aria-label="Selected Linux measurements">
+      <div><dt>GPU to GPU <i>·</i> <span>RTX PRO 6000</span></dt><dd>43.6 <small>GB/s</small></dd></div>
+      <div><dt>Parallel encodes <i>·</i> <span>RTX 4060</span></dt><dd>12 <small>streams</small></dd></div>
+      <div><dt>Idle power <i>·</i> <span>Tesla V100</span></dt><dd>25.8 <small>W</small></dd></div>
+      <div><dt>CUDA restart <i>·</i> <span>RTX 4060</span></dt><dd>167 <small>ms</small></dd></div>
+    </dl>
+  </section>
+
+  <section id="locks">
+    <p class="eyebrow">Features</p>
+    <h2>Six limits you can lift.</h2>
+    <p class="lede">Compare the stock Linux driver with nvdriver. Expand a row to see what changes.</p>
+    <div class="compare">
+      <div class="legend"><span>Feature</span><span>Stock</span><span>nvdriver</span></div>
+      <details open>
+        <summary><b>Peer-to-peer transfers</b><span>Restricted</span><strong>Direct</strong></summary>
+        <p>Data moves between GPUs without a detour through system memory. We measured 43.6 GB/s between two RTX PRO 6000 Blackwell cards.</p>
+      </details>
+      <details>
+        <summary><b>Resizable BAR</b><span>256 MiB</span><strong>Card maximum</strong></summary>
+        <p>The CPU can see more of the GPU’s memory at once. On systems with Resizable BAR support, nvdriver requests the largest window the hardware allows.</p>
+      </details>
+      <details>
+        <summary><b>Video encoding</b><span>8 sessions</span><strong>12 tested</strong></summary>
+        <p>An RTX 4060 encoded twelve 720p H.264 streams at once. The limit depends on the work the encoder can handle.</p>
+      </details>
+      <details>
+        <summary><b>Open kernel support</b><span>Turing onward</span><strong>Maxwell onward</strong></summary>
+        <p>We wrote the kernel code for Maxwell, Pascal and Volta in Rust. Feature support varies by generation.</p>
+      </details>
+      <details>
+        <summary><b>Virtual GPUs</b><span>Licence timer</span><strong>No timer</strong></summary>
+        <p>The stock driver can slow down unlicensed virtual GPUs over time. The Rust driver has no such timer.</p>
+      </details>
+      <details>
+        <summary><b>V100 memory clock</b><span>877.5 MHz</span><strong>1107 MHz</strong></summary>
+        <p>At 1107 MHz a Tesla V100 delivered 26.6% more memory bandwidth than stock. The higher clock is opt-in.</p>
+      </details>
+    </div>
+    <p class="after"><a href="https://erichartford.com/quixiai-nvdriver">How we found these limits ↗</a></p>
+  </section>
+
+  <section id="numbers">
+    <p class="eyebrow">Benchmarks</p>
+    <h2>Same GPU. Two drivers.</h2>
+    <p class="lede">The line marks the stock driver at 100%. On Linux the V100 reads prompts faster and generates text slower. On Windows the result depends on the game.</p>
+    <div class="sticker">
+      <div class="pair">
+        <div>
+          <h3>Linux, Tesla V100</h3>
+          <p class="rig">Compared with stock 580.178.04, default clocks unless noted</p>
+          <ul class="bars">
+            <li class="up"><span>Memory bandwidth, 1107 MHz (opt-in)</span><strong>126.6%</strong><span class="t" style="--v:126.6"><i></i></span></li>
+            <li class="up"><span>Memory bandwidth, default clock</span><strong>101.2%</strong><span class="t" style="--v:101.2"><i></i></span></li>
+            <li class="up"><span>FP16 matrix multiply</span><strong>105.8%</strong><span class="t" style="--v:105.8"><i></i></span></li>
+            <li class="up"><span>llama.cpp, reading the prompt</span><strong>105.9%</strong><span class="t" style="--v:105.9"><i></i></span></li>
+            <li><span>llama.cpp, writing the answer</span><strong>89.3%</strong><span class="t" style="--v:89.3"><i></i></span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Windows, RTX 5090</h3>
+          <p class="rig">Compared with stock 621.47, build 2540, median of 3 runs</p>
+          <ul class="bars">
+            <li class="up"><span>Cyberpunk 2077, 1080p High</span><strong>103.3%</strong><span class="t" style="--v:103.3"><i></i></span></li>
+            <li><span>Black Myth: Wukong, 1080p Cinematic</span><strong>89.3%</strong><span class="t" style="--v:89.3"><i></i></span></li>
+            <li><span>3DMark Steel Nomad, 4K</span><strong>89.1%</strong><span class="t" style="--v:89.1"><i></i></span></li>
+            <li><span>3DMark Solar Bay Extreme, ray tracing</span><strong>85.6%</strong><span class="t" style="--v:85.6"><i></i></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot">
+        <p>On an RTX 4060, starting CUDA takes 167 ms instead of 1,633 ms. The very first start after a reboot is not faster. An idle V100 draws 25.8 W instead of 42 W.</p>
+        <p>All runs, settings and checksums: <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/PERFORMANCE.md">Linux</a> and <a href="https://github.com/nvdriver/nvdriver-windows/blob/main/perf/scoreboard.md">Windows</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards">
+    <p class="eyebrow">GPU support</p>
+    <h2>Tested hardware.</h2>
+    <p class="lede">Linux status by generation. On Windows, only the RTX 5090 has been run so far.</p>
+    <ul class="key">
+      <li><i class="fit"></i>Runs on real cards</li>
+      <li><i class="half"></i>Partly tested on real cards</li>
+      <li><i class="none"></i>Written, no card to test on yet</li>
+    </ul>
+    <ul class="parts">
+      <li class="part wide fit"><h3>Volta</h3><p class="cards">Tesla V100, Quadro GV100</p><p class="note">The most tested family. Eight V100s run together in one server. The Titan V has not been tried.</p></li>
+      <li class="part fit"><h3>Ada Lovelace</h3><p class="cards">RTX 4050 to 4090, L4, L40</p><p class="note">Desktop, video and HDMI sound on an RTX 4060.</p></li>
+      <li class="part fit"><h3>Ampere</h3><p class="cards">RTX 3050 to 3090, A100</p><p class="note">Two 4K screens on an RTX 3080 Ti.</p></li>
+      <li class="part fit"><h3>Turing</h3><p class="cards">GTX 1650, RTX 2060 to 2080 Ti, T4</p><p class="note">Confirmed by owners of a GTX 1650 and an RTX 2060.</p></li>
+      <li class="part half"><h3>Blackwell</h3><p class="cards">RTX 5050 to 5090, RTX PRO</p><p class="note">CUDA runs on several cards. The desktop is unfinished.</p></li>
+      <li class="part half"><h3>Pascal</h3><p class="cards">GTX 1050 Ti to 1080 Ti, P40, P100</p><p class="note">CUDA runs on the P100 and some GTX cards. No display output.</p></li>
+      <li class="part half"><h3>Maxwell</h3><p class="cards">GTX 750 Ti to 980 Ti, M10, M40</p><p class="note">Being brought up now.</p></li>
+      <li class="part wide none"><h3>Hopper and Blackwell datacenter</h3><p class="cards">H100, H200, B100, B200</p><p class="note">Checked against the stock driver in emulation. If you have one, we would like to hear from you.</p></li>
+      <li class="part wide none"><h3>Rubin</h3><p class="cards">GR100</p><p class="note">Checked in emulation only.</p></li>
+    </ul>
+    <p class="after"><a href="https://github.com/nvdriver/nvdriver/blob/master/docs/GPU_SUPPORT_MATRIX.md">Every chip and every feature</a>, or read <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/FIELD_REPORTS.md">reports from people who installed it</a>.</p>
+  </section>
+
+  <section id="captures">
+    <p class="eyebrow">Gallery</p>
+    <h2>Captured on an RTX 5090.</h2>
+    <p class="lede">Windows, 23 December 2026, build 2534. Unedited.</p>
+    <div class="shots">
+      <figure><a href="assets/img/bench-cyberpunk-2534.jpg"><img src="assets/img/bench-cyberpunk-2534.jpg" width="1920" height="1080" loading="lazy" alt="Night City skyline in Cyberpunk 2077" /></a><figcaption><b>Cyberpunk 2077</b>70 frames per second at 1080p High. Stock: 69.</figcaption></figure>
+      <figure><a href="assets/img/bench-wukong-2534.jpg"><img src="assets/img/bench-wukong-2534.jpg" width="1920" height="1080" loading="lazy" alt="Forest stream in Black Myth: Wukong" /></a><figcaption><b>Black Myth: Wukong</b>109 at 1080p Cinematic. Stock: 122.</figcaption></figure>
+      <figure><a href="assets/img/bench-steel-nomad-2534.jpg"><img src="assets/img/bench-steel-nomad-2534.jpg" width="1920" height="1080" loading="lazy" alt="Desert outpost in 3DMark Steel Nomad" /></a><figcaption><b>Steel Nomad</b>127 at 4K. Stock: 142.</figcaption></figure>
+      <figure><a href="assets/img/bench-solar-bay-extreme-2534.jpg"><img src="assets/img/bench-solar-bay-extreme-2534.jpg" width="1920" height="1080" loading="lazy" alt="Ray-traced hangar in 3DMark Solar Bay Extreme" /></a><figcaption><b>Solar Bay Extreme</b>311 with ray tracing. Stock: 361.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <p class="eyebrow">Installation</p>
+    <h2>Get the driver.</h2>
+    <p class="warn"><strong>Use a spare machine or a VM first.</strong> This experimental driver can freeze the system and force a power cycle. <a href="https://github.com/nvdriver/nvdriver/blob/master/docs/GPU_BRINGUP_GUIDE.md">How to test safely</a></p>
+    <div class="os">
+      <div>
+        <h3>Linux</h3>
+        <p>Version 0.4.0. You need kernel headers, Rust and NVIDIA’s own libraries installed.</p>
+        <div class="term">
+          <button class="copy" type="button" data-copy="git clone https://github.com/nvdriver/nvdriver.git&#10;cd nvdriver&#10;make modules&#10;./install.sh">Copy</button>
+<pre tabindex="0"><code>git clone https://github.com/nvdriver/nvdriver.git
+cd nvdriver
+make modules
+./install.sh
+<span class="c"># go back to the stock driver</span>
+./uninstall.sh</code></pre>
+        </div>
+        <p><a href="https://github.com/nvdriver/nvdriver/blob/master/docs/INSTALL.md">Guide for Ubuntu, Arch, Fedora and NixOS</a></p>
+      </div>
+      <div>
+        <h3>Windows 10 and 11</h3>
+        <p>Version 0.3.0, alpha. Turn Secure Boot off, allow test-signed drivers, restart, then run the installer.</p>
+        <div class="term">
+          <button class="copy" type="button" data-copy="bcdedit /set testsigning on">Copy</button>
+<pre tabindex="0"><code><span class="c"># PowerShell as administrator</span>
+bcdedit /set testsigning on</code></pre>
+        </div>
+        <p><a class="pad" href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.3.0/nvdriver-windows-v0.3.0-win64.msi">Download the installer</a></p>
+        <p>Not working yet: video encoding and decoding, Vulkan, DLSS. Games with kernel anti-cheat usually refuse to start in this mode. <a href="https://github.com/nvdriver/nvdriver-windows/releases/tag/v0.3.0">Release notes and checksums</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <p class="eyebrow">Development</p>
+    <h2>How we test each feature.</h2>
+    <ol class="steps">
+      <li><h3>Read</h3><p>We take the released driver apart and write down what it does, register by register.</p></li>
+      <li><h3>Rewrite</h3><p>The same behaviour goes into new Rust code. Nothing is copied.</p></li>
+      <li><h3>Compare</h3><p>Both versions run side by side in an emulator until their results match.</p></li>
+      <li><h3>Run</h3><p>Then both drivers run the same job on the same real card.</p></li>
+    </ol>
+    <p class="after">We use <a href="https://rea.tools/">REA</a> to study the original driver. Thanks to <a href="https://github.com/morluto/rea">morluto</a> and the REA team.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <ul class="links">
+    <li><a href="https://github.com/nvdriver/nvdriver">Linux driver</a></li>
+    <li><a href="https://github.com/nvdriver/nvdriver-windows">Windows driver</a></li>
+    <li><a href="https://github.com/nvdriver/up2p">up2p</a></li>
+    <li><a href="https://github.com/nvdriver/nvdriver/blob/master/CONTRIBUTING.md">Contribute</a></li>
+    <li><a href="https://github.com/nvdriver/nvdriver/blob/master/SECURITY.md">Report a security problem</a></li>
+  </ul>
+  <h2 class="eyebrow" id="maintainers">Maintainers</h2>
+  <ul class="maintainers" aria-labelledby="maintainers">
+    <li>Eric Hartford (QuixiAI) <span>Founder</span></li>
+    <li>Chris Or</li>
+    <li>Joshua Dorst</li>
+    <li>Alexandre N</li>
+    <li>LIghtJUNction</li>
+    <li>Dino Vitale</li>
+  </ul>
+  <p class="fine">Thanks to all nvdriver contributors. MIT License. nvdriver is an independent project. It is not affiliated with, endorsed by or sponsored by NVIDIA or Microsoft.</p>
+</footer>
+<script src="app.js?v=8"></script>
 </body>
 </html>
